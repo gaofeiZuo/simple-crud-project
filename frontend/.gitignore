@@ -1,0 +1,27 @@
+# Logs
+logs
+*.log
+npm-debug.log*
+
+# Dependency directories
+node_modules/
+
+# Build output
+dist/
+dist-ssr/
+
+# Local env files
+.env
+.env.local
+.env.*.local
+
+# Keep development config
+!.env.development
+
+# Editor directories
+.vscode/
+.idea/
+
+# OS files
+.DS_Store
+

@@ -1,0 +1,67 @@
+services:
+  # MySQL 数据库
+  mysql:
+    image: mysql:8.0
+    container_name: crud_mysql
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_PASSWORD:-password}
+      MYSQL_DATABASE: ${DB_NAME:-crud_db}
+      MYSQL_USER: dbuser
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD:-password}
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql_data:/var/lib/mysql
+    networks:
+      - app-network
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      timeout: 20s
+      retries: 10
+
+  # Go 后端服务
+  backend:
+    image: ccr.ccs.tencentyun.com/simple-crud-project/crud-backend:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: crud_backend
+    restart: always
+    environment:
+      DB_HOST: mysql
+      DB_PORT: 3306
+      DB_USER: root
+      DB_PASSWORD: ${MYSQL_PASSWORD:-password}
+      DB_NAME: ${DB_NAME:-crud_db}
+      SERVER_PORT: ${SERVER_PORT:-8080}
+    ports:
+      - "8080:8080"
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - app-network
+
+  # Vue 前端服务
+  frontend:
+    image: ccr.ccs.tencentyun.com/simple-crud-project/crud-frontend:latest
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: crud_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - app-network
+
+volumes:
+  mysql_data:
+
+networks:
+  app-network:
+    driver: bridge
+
